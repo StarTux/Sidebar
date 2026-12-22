@@ -1,12 +1,11 @@
 package com.cavetale.sidebar;
 
-import com.cavetale.core.event.hud.PlayerHudEntry;
 import com.cavetale.core.event.hud.PlayerHudEvent;
 import com.cavetale.core.event.hud.PlayerHudPriority;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -39,52 +38,43 @@ public final class Session {
     }
 
     protected void tick(Player player) {
-        PlayerHudEvent playerHudEvent = new PlayerHudEvent(player);
-        playerHudEvent.callEvent();
-        if (sidebar.isVisible()) {
-            sidebar.update(playerHudEvent.getSidebar());
-        }
-        List<PlayerHudEntry> headerList = new ArrayList<>();
-        headerList.addAll(playerHudEvent.getHeader());
-        if (!plugin.sessions.serverTimeComponent.isEmpty()) {
-            headerList.add(new PlayerHudEntry(PlayerHudPriority.LOWEST.value, plugin.sessions.serverTimeComponent));
-        }
-        final boolean headerChanged = header.loadEntries(headerList);
-        List<PlayerHudEntry> footerList = new ArrayList<>();
-        footerList.addAll(playerHudEvent.getFooter());
+        final PlayerHudEvent event = new PlayerHudEvent(player);
+        event.callEvent();
+        event.header(PlayerHudPriority.LOWEST, plugin.sessions.serverTimeComponent);
         if (!player.getWorld().getGameRuleValue(GameRules.REDUCED_DEBUG_INFO)) {
-            Location loc = player.getLocation();
-            final int x = loc.getBlockX();
-            final int y = loc.getBlockY();
-            final int z = loc.getBlockZ();
-            final float yaw = loc.getYaw();
-            final String facing;
-            if (yaw < -157.5f) {
-                facing = "N";
-            } else if (yaw < -112.5f) {
-                facing = "NE";
-            } else if (yaw < -67.5f) {
-                facing = "E";
-            } else if (yaw < -22.5f) {
-                facing = "SE";
-            } else if (yaw < 22.5f) {
-                facing = "S";
-            } else if (yaw < 67.5f) {
-                facing = "SW";
-            } else if (yaw < 112.5f) {
-                facing = "W";
-            } else if (yaw < 157.5f) {
-                facing = "NW";
-            } else {
-                facing = "N";
-            }
-            footerList.add(new PlayerHudEntry(PlayerHudPriority.DEFAULT.value,
-                                              List.of(text(x + " " + y + " " + z + " " + facing, GRAY))));
+            event.footer(PlayerHudPriority.DEFAULT, List.of(formatLocation(player.getLocation())));
         }
-        final boolean footerChanged = footer.loadEntries(footerList);
+        if (sidebar.isVisible()) {
+            sidebar.update(event.getSidebar());
+        }
+        updatePlayerList(player, event);
+        bossbar.loadEntries(player, event.getBossbar());
+    }
+
+    private void updatePlayerList(Player player, PlayerHudEvent event) {
+        final boolean headerChanged = header.loadEntries(event.getHeader());
+        final boolean footerChanged = footer.loadEntries(event.getFooter());
         if (headerChanged || footerChanged) {
             player.sendPlayerListHeaderAndFooter(header.getDisplay(), footer.getDisplay());
         }
-        bossbar.loadEntries(player, playerHudEvent.getBossbar());
+    }
+
+    private static Component formatLocation(Location location) {
+        return text(location.getBlockX()
+                    + " " + location.getBlockY()
+                    + " " + location.getBlockZ()
+                    + " " + getFacing(location.getYaw()), GRAY);
+    }
+
+    private static String getFacing(float yaw) {
+        if (yaw < -157.5f) return "N";
+        if (yaw < -112.5f) return "NE";
+        if (yaw < -67.5f) return "E";
+        if (yaw < -22.5f) return "SE";
+        if (yaw < 22.5f) return "S";
+        if (yaw < 67.5f) return "SW";
+        if (yaw < 112.5f) return "W";
+        if (yaw < 157.5f) return "NW";
+        return "N";
     }
 }
