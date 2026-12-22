@@ -7,7 +7,6 @@ import java.util.List;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
-import org.bukkit.entity.Player;
 import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.join;
 import static net.kyori.adventure.text.Component.newline;
@@ -19,20 +18,18 @@ import static net.kyori.adventure.text.JoinConfiguration.separator;
  */
 @Getter
 @RequiredArgsConstructor
-abstract class PlayerListDisplay {
+final class PlayerListDisplay {
     private final Type type;
     private List<Component> lines = new ArrayList<>();
     private Component display = empty();
 
-    protected void disable(Player player) {
-        updateDisplay(player, List.of());
-    }
-
-    protected void loadEntries(Player player, List<PlayerHudEntry> entries) {
-        if (entries.isEmpty()) {
-            updateDisplay(player, List.of());
-            return;
-        }
+    /**
+     * Accept a new set of entries.
+     *
+     * @return true if the display changed and must be sent to the
+     *   player, false otherwise.
+     */
+    protected boolean loadEntries(List<PlayerHudEntry> entries) {
         Collections.sort(entries);
         List<Component> newLines = new ArrayList<>();
         for (PlayerHudEntry entry : entries) {
@@ -40,18 +37,12 @@ abstract class PlayerListDisplay {
             newLines.addAll(entry.getLines());
             if (type == Type.HEADER) newLines.add(empty());
         }
-        updateDisplay(player, newLines);
-    }
-
-    private void updateDisplay(Player player, List<Component> newLines) {
-        this.lines = newLines;
+        lines = newLines;
         Component newDisplay = join(separator(newline()), lines);
-        if (display.equals(newDisplay)) return;
+        if (display.equals(newDisplay)) return false;
         display = newDisplay;
-        send(player, display);
+        return true;
     }
-
-    protected abstract void send(Player player, Component message);
 
     enum Type {
         FOOTER,

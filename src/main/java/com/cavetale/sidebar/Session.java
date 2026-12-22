@@ -10,6 +10,7 @@ import lombok.Getter;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import static net.kyori.adventure.text.Component.empty;
 import static net.kyori.adventure.text.Component.text;
 import static net.kyori.adventure.text.format.NamedTextColor.*;
 
@@ -18,8 +19,8 @@ public final class Session {
     private final SidebarPlugin plugin;
     protected final UUID uuid;
     private final Sidebar sidebar = new Sidebar();
-    private final PlayerListHeader header = new PlayerListHeader();
-    private final PlayerListFooter footer = new PlayerListFooter();
+    private final PlayerListDisplay header = new PlayerListDisplay(PlayerListDisplay.Type.HEADER);
+    private final PlayerListDisplay footer = new PlayerListDisplay(PlayerListDisplay.Type.FOOTER);
     private final PlayerBossBar bossbar = new PlayerBossBar();
 
     protected Session(final SidebarPlugin plugin, final Player player) {
@@ -33,8 +34,7 @@ public final class Session {
 
     protected void disable(Player player) {
         sidebar.disable(player);
-        header.disable(player);
-        footer.disable(player);
+        player.sendPlayerListHeaderAndFooter(empty(), empty());
         bossbar.disable(player);
     }
 
@@ -49,7 +49,7 @@ public final class Session {
         if (!plugin.sessions.serverTimeComponent.isEmpty()) {
             headerList.add(new PlayerHudEntry(PlayerHudPriority.LOWEST.value, plugin.sessions.serverTimeComponent));
         }
-        header.loadEntries(player, headerList);
+        final boolean headerChanged = header.loadEntries(headerList);
         List<PlayerHudEntry> footerList = new ArrayList<>();
         footerList.addAll(playerHudEvent.getFooter());
         if (!player.getWorld().getGameRuleValue(GameRules.REDUCED_DEBUG_INFO)) {
@@ -81,7 +81,10 @@ public final class Session {
             footerList.add(new PlayerHudEntry(PlayerHudPriority.DEFAULT.value,
                                               List.of(text(x + " " + y + " " + z + " " + facing, GRAY))));
         }
-        footer.loadEntries(player, footerList);
+        final boolean footerChanged = footer.loadEntries(footerList);
+        if (headerChanged || footerChanged) {
+            player.sendPlayerListHeaderAndFooter(header.getDisplay(), footer.getDisplay());
+        }
         bossbar.loadEntries(player, playerHudEvent.getBossbar());
     }
 }
