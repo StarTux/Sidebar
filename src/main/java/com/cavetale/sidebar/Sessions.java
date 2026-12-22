@@ -54,7 +54,7 @@ public final class Sessions implements Listener {
     }
 
     private void exit(Player player) {
-        Session session = sessions.remove(player);
+        Session session = sessions.remove(player.getUniqueId());
         if (session != null) {
             session.disable(player);
         }

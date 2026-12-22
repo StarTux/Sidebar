@@ -13,4 +13,9 @@ public final class SidebarPlugin extends JavaPlugin {
         sidebarCommand.enable();
         sidebarAdminCommand.enable();
     }
+
+    @Override
+    public void onDisable() {
+        sessions.disable();
+    }
 }
