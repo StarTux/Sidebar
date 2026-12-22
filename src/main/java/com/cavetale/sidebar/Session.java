@@ -29,9 +29,6 @@ public final class Session {
 
     protected void enable(Player player) {
         sidebar.enable(player);
-        header.enable(player);
-        footer.enable(player);
-        bossbar.enable(player);
     }
 
     protected void disable(Player player) {
@@ -45,13 +42,7 @@ public final class Session {
         PlayerHudEvent playerHudEvent = new PlayerHudEvent(player);
         playerHudEvent.callEvent();
         if (sidebar.isVisible()) {
-            List<PlayerHudEntry> entries = new ArrayList<>();
-            // Call legacy event
-            PlayerSidebarEvent playerSidebarEvent = new PlayerSidebarEvent(player);
-            playerSidebarEvent.callEvent();
-            entries.addAll(playerSidebarEvent.entries);
-            entries.addAll(playerHudEvent.getSidebar());
-            sidebar.update(entries);
+            sidebar.update(playerHudEvent.getSidebar());
         }
         List<PlayerHudEntry> headerList = new ArrayList<>();
         headerList.addAll(playerHudEvent.getHeader());

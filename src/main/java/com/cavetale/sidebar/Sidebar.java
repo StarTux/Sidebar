@@ -23,14 +23,11 @@ import static net.kyori.adventure.text.Component.empty;
  */
 @Getter
 public final class Sidebar {
-    public static final int MAX_LINES = 15;
     protected Scoreboard scoreboard;
     protected Objective objective;
     private final List<SidebarLine> lines = new ArrayList<>();
     private int cursor = 0;
     private boolean visible = true;
-    private int ticks;
-    private int colorIndex;
 
     protected void enable(Player player) {
         this.scoreboard = Bukkit.getServer().getScoreboardManager().getNewScoreboard();
@@ -47,19 +44,7 @@ public final class Sidebar {
         }
     }
 
-    public void setCursor(final int newCursor) {
-        if (newCursor < 0 || newCursor > lines.size()) {
-            throw new IllegalStateException("Sidebar: setCursor: " + newCursor
-                                            + "/" + lines.size());
-        }
-        cursor = newCursor;
-    }
-
     public void newLine(@NonNull Component display) {
-        if (cursor < 0 || cursor > lines.size()) {
-            throw new IllegalStateException("Sidebar cursor: " + cursor
-                                            + "/" + lines.size());
-        }
         SidebarLine line;
         if (cursor == lines.size()) {
             line = new SidebarLine(this, lines.size());
@@ -70,17 +55,6 @@ public final class Sidebar {
         }
         cursor += 1;
         line.now = display;
-    }
-
-    public void setLine(final int lineNumber, @NonNull Component display) {
-        if (lineNumber < 0 || lineNumber >= lines.size()) {
-            return;
-        }
-        lines.get(lineNumber).now = display;
-    }
-
-    public int countLines() {
-        return lines.size();
     }
 
     /**
@@ -124,12 +98,7 @@ public final class Sidebar {
             objective = scoreboard.registerNewObjective("sidebar", Criteria.DUMMY, DefaultFont.CAVETALE.asComponent(), RenderType.INTEGER);
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         }
-        assert objective != null;
         Collections.sort(entries);
-        int lineCount = 0;
-        for (PlayerHudEntry entry : entries) {
-            lineCount += entry.getLineCount();
-        }
         clear();
         for (int i = 0; i < entries.size(); i += 1) {
             PlayerHudEntry entry = entries.get(i);
@@ -150,7 +119,6 @@ public final class Sidebar {
         for (SidebarLine line : lines) {
             line.update();
         }
-        ticks += 1;
     }
 
     private void removeObjective() {

@@ -14,8 +14,6 @@ public final class PlayerBossBar {
     private BossBar bossbar = BossBar.bossBar(empty(), 1.0f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
     private PlayerBossBarEntry content = null;
 
-    protected void enable(Player player) { }
-
     protected void disable(Player player) {
         if (shown) hide(player);
     }

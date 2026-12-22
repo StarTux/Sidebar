@@ -21,9 +21,7 @@ public final class SidebarLine {
 
     public void enable() {
         if (index >= CHARS.length()) return;
-        name = index < CHARS.length()
-            ? "" + COLOR_CHAR + CHARS.charAt(index)
-            : "";
+        name = COLOR_CHAR + CHARS.charAt(index);
         team = sidebar.scoreboard.getTeam(name);
         final Score score = sidebar.objective.getScore(name);
         score.setScore(1);

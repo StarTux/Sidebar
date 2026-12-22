@@ -24,8 +24,6 @@ abstract class PlayerListDisplay {
     private List<Component> lines = new ArrayList<>();
     private Component display = empty();
 
-    protected void enable(Player player) { }
-
     protected void disable(Player player) {
         updateDisplay(player, List.of());
     }
