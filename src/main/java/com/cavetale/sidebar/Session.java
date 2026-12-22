@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
-import org.bukkit.GameRule;
+import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import static net.kyori.adventure.text.Component.text;
@@ -61,7 +61,7 @@ public final class Session {
         header.loadEntries(player, headerList);
         List<PlayerHudEntry> footerList = new ArrayList<>();
         footerList.addAll(playerHudEvent.getFooter());
-        if (!player.getWorld().getGameRuleValue(GameRule.REDUCED_DEBUG_INFO)) {
+        if (!player.getWorld().getGameRuleValue(GameRules.REDUCED_DEBUG_INFO)) {
             Location loc = player.getLocation();
             final int x = loc.getBlockX();
             final int y = loc.getBlockY();
