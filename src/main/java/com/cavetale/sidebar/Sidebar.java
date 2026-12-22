@@ -99,22 +99,22 @@ public final class Sidebar {
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
         }
         Collections.sort(entries);
-        clear();
+        final List<Component> newLines = new ArrayList<>();
         for (int i = 0; i < entries.size(); i += 1) {
-            PlayerHudEntry entry = entries.get(i);
-            if (i > 0) newLine(empty());
-            for (Component line : entry.getLines()) {
-                newLine(line);
-            }
+            if (i > 0) newLines.add(empty());
+            newLines.addAll(entries.get(i).getLines());
+        }
+        // Trailing blank lines would be created and removed every tick
+        while (!newLines.isEmpty() && empty().equals(newLines.getLast())) {
+            newLines.removeLast();
+        }
+        clear();
+        for (Component line : newLines) {
+            newLine(line);
         }
         // Update all visible lines
-        int index = lines.size() - 1;
-        if (lines.get(index).isEmpty()) {
-            lines.get(index).disable();
-            lines.remove(index);
-            if (cursor == index) {
-                cursor -= 1;
-            }
+        if (!lines.isEmpty() && lines.getLast().isEmpty()) {
+            lines.removeLast().disable();
         }
         for (SidebarLine line : lines) {
             line.update();
