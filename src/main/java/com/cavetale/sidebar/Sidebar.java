@@ -112,10 +112,13 @@ public final class Sidebar {
         for (Component line : newLines) {
             newLine(line);
         }
-        // Update all visible lines
+        // Remove only one line per tick. This is deliberate, so the
+        // sidebar shrinks gradually instead of collapsing at once when
+        // a plugin removes its lines.
         if (!lines.isEmpty() && lines.getLast().isEmpty()) {
             lines.removeLast().disable();
         }
+        // Update all visible lines
         for (SidebarLine line : lines) {
             line.update();
         }
